@@ -128,8 +128,26 @@ pub fn apply_matrix_operator(a: Mat2, m: Mat2, b: Mat2) -> Mat2 {
 /// `det(A - lambda I) = lambda^2 - tr(A) lambda + det(A) = 0`.
 /// Kembalikan `Some((kecil, besar))` terurut menaik. Diskriminan dalam toleransi
 /// EPS dianggap nol. Kembalikan `None` jika nilai eigen kompleks atau masukan tak hingga.
-pub fn eigenvalues_2x2(_a: Mat2) -> Option<(f64, f64)> {
-    todo!("Hitung trace dan determinan, lalu selesaikan persamaan kuadratnya.")
+pub fn eigenvalues_2x2(a: Mat2) -> Option<(f64, f64)> {
+    if a.iter().flatten().any(|x| !x.is_finite()) {
+        return None;
+    }
+    let trace = a[0][0] + a[1][1];
+    let det = a[0][0] * a[1][1] - a[0][1] * a[1][0];
+    // lambda^2 - trace * lambda + det = 0
+    let mut disc = trace * trace - 4.0 * det;
+    if !disc.is_finite() {
+        return None;
+    }
+    if disc.abs() <= EPS {
+        disc = 0.0; // akar kembar
+    } else if disc < 0.0 {
+        return None; // nilai eigen kompleks
+    }
+    let root = disc.sqrt();
+    let small = (trace - root) / 2.0;
+    let large = (trace + root) / 2.0;
+    Some((small, large))
 }
 
 /// MINGGU 14: Satu vektor basis ruang eigen untuk `lambda`, yaitu penyelesaian
@@ -137,8 +155,28 @@ pub fn eigenvalues_2x2(_a: Mat2) -> Option<(f64, f64)> {
 ///
 /// Kembalikan `None` jika `lambda` bukan nilai eigen dari A.
 /// Kelipatan skalar tak nol dari vektor eigen juga merupakan jawaban yang benar.
-pub fn eigenspace_basis_2x2(_a: Mat2, _lambda: f64) -> Option<[f64; 2]> {
-    todo!("Bentuk A - lambda I, lalu cari satu penyelesaian tak nol.")
+pub fn eigenspace_basis_2x2(a: Mat2, lambda: f64) -> Option<[f64; 2]> {
+    if !lambda.is_finite() || a.iter().flatten().any(|x| !x.is_finite()) {
+        return None;
+    }
+    // B = A - lambda I
+    let b = [
+        [a[0][0] - lambda, a[0][1]],
+        [a[1][0], a[1][1] - lambda],
+    ];
+    let det = b[0][0] * b[1][1] - b[0][1] * b[1][0];
+    let size: f64 = b.iter().flatten().map(|x| x.abs()).sum();
+    if det.abs() > EPS * (1.0 + size) {
+        return None; // lambda bukan nilai eigen
+    }
+    // pilih baris yang paling besar, vektor tegak lurusnya menyelesaikan B x = 0
+    let row_size = |r: [f64; 2]| r[0].abs() + r[1].abs();
+    let row = if row_size(b[0]) >= row_size(b[1]) { b[0] } else { b[1] };
+    let norm = row[0].hypot(row[1]);
+    if norm <= EPS {
+        return Some([1.0, 0.0]); // B = 0: seluruh R^2 adalah ruang eigen
+    }
+    Some([-row[1] / norm, row[0] / norm])
 }
 
 /// MINGGU 14: Periksa apakah `v` bukan nol adalah vektor eigen untuk `lambda`.
