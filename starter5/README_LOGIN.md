@@ -45,16 +45,22 @@ Lalu buka **http://localhost:43108/** dan biarkan terminal server tetap berjalan
 | Item | Nilai |
 | --- | --- |
 | Alamat | http://localhost:43108/ |
-| Username contoh | `uji-sprint05` |
-| Kata sandi contoh | `Vector-Uji-05!` |
-| Username akun uji kelompok | (isi sesuai jobsheet bagian 1.1) |
 | Database | `server/game.db` (SQLite, dibuat otomatis) |
 | Cookie sesi | `vector_valley_session_sprint05_student` (8 jam) |
 | Port | 43108 (`VECTOR_VALLEY_PORT` untuk mengganti) |
 
-- Login pertama dengan nama baru **membuat akun**. Tidak ada langkah registrasi terpisah.
-- Pakai nama unik jika contoh di atas sudah dipakai dengan kata sandi lain. Kata sandi yang salah untuk nama yang sudah ada akan ditolak.
-- Akun contoh hanya untuk uji lokal. Jangan memakai kata sandi pribadi dan jangan menampilkan kata sandi di tangkapan layar.
+**Akun uji kelompok** (kata sandi sama dengan NIM):
+
+| No | Username | Kata sandi |
+| --- | --- | --- |
+| 1 | `251524103` | `251524103` |
+| 2 | `251524108` | `251524108` |
+| 3 | `251524110` | `251524110` |
+
+- Tidak ada langkah registrasi terpisah. Setiap akun **dibuat otomatis saat login pertama** dengan username dan kata sandi di atas. Login sekali dengan masing-masing akun agar ketiganya terdaftar di `server/game.db`.
+- Tiap akun punya progres sendiri (cuaca, slime tangkapan, dan status L1 sampai L3).
+- Kata sandi yang salah untuk username yang sudah terdaftar akan ditolak.
+- Akun ini hanya untuk uji lokal praktikum. Jangan menampilkan isi kolom kata sandi di tangkapan layar.
 - Untuk menguji dari awal, hentikan server dan hapus `server/game.db`. Server membuatnya lagi saat dijalankan.
 
 ## 4. Alur uji progres untuk jobsheet
